@@ -1,8 +1,9 @@
 # frontend/config.py
+import os
 
-GITHUB_REPO_URL = "https://github.com/aortizdp/AnonymizerPro"
-BMC_URL = "https://www.buymeacoffee.com/aortizdp"
-PERSONAL_WEB_URL = "https://albert.thedepablos.com"
+GITHUB_REPO_URL = os.environ.get("GITHUB_REPO_URL") or "https://github.com/aortizdp/AnonymizerPro"
+BMC_URL = os.environ.get("BMC_URL") or "https://www.buymeacoffee.com/aortizdp"
+PERSONAL_WEB_URL = os.environ.get("PERSONAL_WEB_URL") or "https://albert.thedepablos.com"
 
 GITHUB_PRIVACY_MSG = {
     "English": "For privacy concerns, you can audit the source code on GitHub.",

@@ -56,3 +56,8 @@ Created by Albert Ortiz. If you find this tool useful, consider buying me a coff
 https://buymeacoffee.com/aortizdp
 
 Buy Me A Coffee
+
+## Offline check
+
+Run `python3 -m compileall -q backend frontend` from the repository root. This
+check needs only Python and is also run for pull requests by GitHub Actions.

@@ -3,12 +3,26 @@ from fastapi.responses import StreamingResponse
 import pandas as pd
 import io
 import zipfile
-import traceback
+import os
+from urllib.error import URLError
+from urllib.request import urlopen
 from docx import Document
 from backend.core.engine import AnonimitzadorEngine
 
 app = FastAPI(title="AI Anonymizer API", version="13.0")
 engine = AnonimitzadorEngine()
+
+@app.get("/health")
+def health():
+    # Streamlit exposes this lightweight endpoint once its server is ready.
+    frontend_url = os.environ.get("FRONTEND_HEALTH_URL") or "http://localhost:8501/_stcore/health"
+    try:
+        with urlopen(frontend_url, timeout=2) as response:
+            if response.status != 200 or response.read(32).strip() != b"ok":
+                raise HTTPException(status_code=503, detail="Service unavailable")
+    except (URLError, OSError, ValueError):
+        raise HTTPException(status_code=503, detail="Service unavailable") from None
+    return {"status": "ok"}
 
 # --- FUNCIONS DE SUPORT ---
 def load_file_agnostic(contents, filename):
@@ -75,9 +89,8 @@ async def anonymize_file(file: UploadFile = File(...)):
         zip_out.seek(0)
 
         return StreamingResponse(zip_out, media_type="application/zip", headers={"Content-Disposition": f"attachment; filename=ANONYMIZED_{file.filename}.zip"})
-    except Exception as e:
-        print(traceback.format_exc())
-        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Unable to process file") from None
 
 # --- ENDPOINT 2: DEANONYMIZE ---
 @app.post("/deanonymize/")
@@ -111,6 +124,5 @@ async def deanonymize_file(
 
         out_buf.seek(0)
         return StreamingResponse(out_buf, media_type=mime, headers={"Content-Disposition": f"attachment; filename=RESTORED_{file_anonim.filename}"})
-    except Exception as e:
-        print(traceback.format_exc())
-        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Unable to process file") from None
