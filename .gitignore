@@ -7,3 +7,7 @@ ENV/
 .streamlit/config.toml
 *.zip
 *.xlsx
+
+.env
+.env.*
+!.env.example

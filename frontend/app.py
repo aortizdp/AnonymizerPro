@@ -4,6 +4,8 @@ import pandas as pd
 from docx import Document
 import io
 import zipfile
+import os
+from pathlib import Path
 
 # IMPORTEM LA NOSTRA CONFIGURACIÓ I TRADUCCIONS
 import config
@@ -49,12 +51,12 @@ with st.sidebar.expander(t['privacy_title']):
     st.write(t['privacy_text'])
 
 # --- 3. CONTINGUT PRINCIPAL ---
-st.image("frontend/banner.png", width="stretch")
+st.image(str(Path(__file__).resolve().with_name("banner.png")), width="stretch")
 
 with st.expander(t["expander_label"]):
     st.info(t["description"])
 
-API_URL = "http://localhost:7000"
+API_URL = os.environ.get("API_URL") or "http://localhost:7000"
 
 def show_preview(content, filename):
     st.write(t["preview"])
