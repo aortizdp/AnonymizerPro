@@ -59,5 +59,23 @@ Buy Me A Coffee
 
 ## Offline check
 
-Run `python3 -m compileall -q backend frontend` from the repository root. This
+Run `python3 -m compileall -q service.py backend frontend` from the repository root. This
 check needs only Python and is also run for pull requests by GitHub Actions.
+
+## ACC deployment
+
+The two components can be started from the release's `current` directory with
+`<target>/current/.venv/bin/python service.py backend` and
+`<target>/current/.venv/bin/python service.py frontend`. The launcher defaults
+`HOME`, `XDG_CACHE_HOME`, `TMPDIR` and `PYTHONPYCACHEPREFIX` to directories
+under `/var/lib/anonymizerpro`; environment variables override those defaults.
+Create the directories with service-user write access before starting either
+component. Set these variables explicitly in the systemd environment files if
+the service manager supplies other values (in particular, `HOME`).
+
+The backend listens on localhost port 7000 and the frontend on localhost port
+8501. Configure ACC to check the backend's `/health`: it returns 200 only while
+the backend is serving and the frontend's Streamlit health check succeeds.
+The application has no database, scheduled jobs, or persistent uploaded data.
+The Spanish spaCy model is optional in the current application; without it,
+the engine falls back to a blank Spanish pipeline, which does not detect names.
