@@ -79,3 +79,4 @@ the backend is serving and the frontend's Streamlit health check succeeds.
 The application has no database, scheduled jobs, or persistent uploaded data.
 The Spanish spaCy model is optional in the current application; without it,
 the engine falls back to a blank Spanish pipeline, which does not detect names.
+ 
